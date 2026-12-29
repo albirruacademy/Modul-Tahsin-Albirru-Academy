@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Modul Tahsin Albirru Academy</title>
 <meta name="claude:search" content="Modul tahsin Al-Qur’an Riyadhatul Huruf untuk Albirru Academy. Beranda bergaya dasbor dengan daftar bab, pembaca halaman, kuis singkat, dan menu bawah.">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#edf1f9;--card:#fff;--soft:#e2eafc;--ink:#14244a;--mute:#56627e;--main:#2a477c;--on:#fff;--gold:#d9a441;--cream:#fcf0cd;--brown:#6e4e0c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1526;--card:#18223a;--soft:#1d2a4a;--ink:#eef2fc;--mute:#aab6d3;--main:#9db8f2;--on:#0e1526;--cream:#3a2f13;--brown:#f3d488}}
@@ -28,6 +28,9 @@ img{width:100%;border-radius:1rem;background:#fff;margin:.8rem 0}
 .opt{display:block;width:100%;margin:.5rem 0;text-align:left;border:2px solid var(--soft)}.ok{border-color:#2f9e68}.no{border-color:#c2455a}
 nav{position:fixed;left:.8rem;right:.8rem;bottom:0;margin:0 auto calc(.6rem + env(safe-area-inset-bottom,0px));max-width:40rem;display:flex;background:var(--card);border-radius:2rem;padding:.4rem;box-shadow:0 8px 28px #14244a30}
 nav button{flex:1;padding:.7rem .2rem;font-size:.85rem}nav button[aria-current="page"]{background:var(--main);color:var(--on)}
+.head{background:linear-gradient(135deg,#14245f,#2f6fd6);color:#fff;text-align:center}.head h2{margin:.2rem 0}
+.tabs{display:flex;gap:.3rem;overflow-x:auto;background:var(--soft);border-radius:2rem;padding:.3rem}.tabs button{flex:none;padding:.5rem .9rem;background:none}.tabs button[aria-pressed="true"]{background:var(--main);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0}.tile{background:var(--soft);border-radius:1rem;text-align:center;padding:.4rem}.tile b{display:block;font:2.4rem/1.7 Amiri,serif}
 </style></head><body><main>
 <div class="card top"><div class="logo">AA</div><div><b>Albirru Academy</b><p class="mute">Modul tahsin</p></div></div>
 <section id="home"><h1>Assalamu’alaikum, selamat belajar</h1><p class="mute" id="tgl"></p>
@@ -37,6 +40,7 @@ nav button{flex:1;padding:.7rem .2rem;font-size:.85rem}nav button[aria-current="
 <p class="mute">Sumber: modul Riyadhatul Huruf versi 3.9 oleh Rattililquran, untuk belajar-mengajar, bukan untuk diperjualbelikan.</p></section>
 <section id="baca" hidden><img id="img" alt=""><div class="row"><button id="prev">Sebelumnya</button><b id="no"></b><button class="pri" id="next" style="flex:0">Berikutnya</button></div></section>
 <section id="kuis" hidden></section>
+<section id="makhraj" hidden><div class="card head"><h2>Makharijul Huruf</h2><p>Tempat keluarnya huruf</p></div><div class="tabs" id="tabs"></div><div id="isi"></div><button id="asli">Baca halaman asli bab ini</button></section>
 </main>
 <nav><button data-v="home">Beranda</button><button data-v="baca">Baca</button><button data-v="kuis">Kuis</button></nav>
 <script>
@@ -50,7 +54,7 @@ const Q=[
 const B=[['Pengantar',1],['Itmamul harakat',9],['Makharijul huruf',18],['Shifatul huruf',42],['Tadrib: Al-Jauf',65],['Tadrib: Al-Halq',70],['Tadrib: Al-Lisan',94],['Tadrib: Asy-Syafatain',177],['Tadrib: Al-Khaisyum',193],['Catatan penutup',201]];
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;return e};
 let h=1;try{h=+localStorage.getItem('hal')||1}catch(e){}
-function show(v){['home','baca','kuis'].forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='baca')go(h);if(v==='kuis'){n=s=0;quiz()}if(v==='home'){$('h').textContent=h;$('bar').value=h}scrollTo(0,0)}
+function show(v){['home','baca','kuis','makhraj'].forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='baca')go(h);if(v==='kuis'){n=s=0;quiz()}if(v==='home'){$('h').textContent=h;$('bar').value=h}scrollTo(0,0)}
 function go(k){h=Math.min(P.length,Math.max(1,k));$('img').src='data:image/webp;base64,'+P[h-1];$('img').alt='Halaman '+h+' modul';$('no').textContent=h+' / '+P.length;$('prev').disabled=h===1;$('next').disabled=h===P.length;try{localStorage.setItem('hal',h)}catch(e){}}
 let n=0,s=0;
 function quiz(){const v=$('kuis');v.replaceChildren();
@@ -58,9 +62,23 @@ if(n===Q.length){const b=el('button','Ulangi kuis','pri');b.onclick=()=>{n=s=0;q
 const [q,o,why]=Q[n],info=el('p'),nx=el('button','Lanjut','pri');nx.hidden=true;nx.onclick=()=>{n++;quiz()};
 const bs=o.map((t,i)=>({t,r:!i,k:Math.random()})).sort((a,b)=>a.k-b.k).map(a=>{const b=el('button',a.t,'opt');b.dataset.r=a.r?1:'';b.onclick=()=>{if(!nx.hidden)return;if(a.r)s++;else b.classList.add('no');bs.forEach(x=>x.dataset.r&&x.classList.add('ok'));info.textContent=(a.r?'Benar. ':'Belum tepat. ')+why;nx.hidden=false};return b});
 v.append(el('p','Soal '+(n+1)+' dari '+Q.length,'mute'),el('h2',q),...bs,info,nx)}
-B.forEach(([t,p],i)=>{const b=el('button','','item');b.append(el('span',i+1,'badge'),el('span',t),el('span','hal. '+p,'mute'));b.onclick=()=>{h=p;show('baca')};$('list').append(b)});
+B.forEach(([t,p],i)=>{const b=el('button','','item');b.append(el('span',i+1,'badge'),el('span',t),el('span','hal. '+p,'mute'));b.onclick=()=>{if(p===18)return show('makhraj');h=p;show('baca')};$('list').append(b)});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('lanjut').onclick=()=>show('baca');$('kekuis').onclick=()=>show('kuis');$('prev').onclick=()=>{go(h-1);scrollTo(0,0)};$('next').onclick=()=>{go(h+1);scrollTo(0,0)};
 $('tot').textContent=$('bar').max=P.length;$('tgl').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+// [makhraj khusus, julukan, halaman, huruf|nama]
+const M={
+'Al-Jauf':[['Rongga mulut dan tenggorokan','Al-Hawaiyyah / Al-Jaufiyyah / Al-Maddiyyah',20,'ا Alif,و Wawu mad,ي Ya mad']],
+'Al-Halq':[['Aqshal halqi (pangkal tenggorokan)','Al-Halqiyyah',21,'ء Hamzah,ه Ha'],['Wasathul halqi (tengah tenggorokan)','Al-Halqiyyah',22,'ع ‘Ain,ح Ha'],['Adnal halqi (ujung tenggorokan)','Al-Halqiyyah',23,'غ Ghain,خ Kha']],
+'Al-Lisan':[['Pangkal lidah','Al-Lahawiyyah',24,'ق Qaf,ك Kaf'],['Tengah lidah','Asy-Syajariyyah',25,'ج Jim,ي Ya,ش Syin'],['Sisi lidah dan geraham atas','',26,'ض Dhad'],['Sisi bawah lidah','Adz-Dzalqiyyah',28,'ل Lam'],['Ujung lidah','Adz-Dzalqiyyah',29,'ن Nun,ر Ra'],['Ujung lidah dan pangkal gigi seri atas','An-Nith’iyyah',30,'ط Tha,د Dal,ت Ta'],['Ujung lidah, di atas gigi seri bawah','Al-Asaliyyah',31,'ص Shad,س Sin,ز Zai'],['Ujung lidah dan ujung gigi seri atas','Al-Latsawiyyah',32,'ظ Zha,ذ Dzal,ث Tsa']],
+'Asy-Syafatain':[['Bibir bawah dan ujung gigi seri atas','Asy-Syafawiyyah',33,'ف Fa'],['Dua bibir','Asy-Syafawiyyah',34,'و Wawu,ب Ba,م Mim']],
+'Al-Khaisyum':[['Rongga hidung','',35,'ن Nun,م Mim']]};
+function makhraj(k){
+$('tabs').replaceChildren(...Object.keys(M).map(t=>{const b=el('button',t);b.setAttribute('aria-pressed',t===k);b.onclick=()=>makhraj(t);return b}));
+$('isi').replaceChildren(...M[k].map(([nama,julukan,p,huruf])=>{const c=el('div','','card'),g=el('div','','grid'),btn=el('button','Lihat gambar dan dalil','pri'),im=el('img');
+huruf.split(',').forEach(x=>{const i=x.indexOf(' '),t=el('div','','tile'),a=el('b',x.slice(0,i));a.lang='ar';t.append(a,el('span',x.slice(i+1)));g.append(t)});
+im.hidden=true;im.alt='Halaman '+p+': '+nama;btn.onclick=()=>{if(!im.src)im.src='data:image/webp;base64,'+P[p-1];im.hidden=!im.hidden;btn.textContent=im.hidden?'Lihat gambar dan dalil':'Tutup gambar'};
+c.append(el('b',nama),el('p',julukan?'Julukan: '+julukan:'','mute'),g,btn,im);return c}))}
+makhraj('Al-Jauf');$('asli').onclick=()=>{h=18;show('baca')};
 show('home');
 </script></body></html>
