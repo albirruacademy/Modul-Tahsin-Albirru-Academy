@@ -40,6 +40,7 @@ nav button{flex:1;padding:.7rem .2rem;font-size:.85rem}nav button[aria-current="
 <p class="mute">Sumber: modul Riyadhatul Huruf versi 3.9 oleh Rattililquran, untuk belajar-mengajar, bukan untuk diperjualbelikan.</p></section>
 <section id="baca" hidden><img id="img" alt=""><div class="row"><button id="prev">Sebelumnya</button><b id="no"></b><button class="pri" id="next" style="flex:0">Berikutnya</button></div></section>
 <section id="kuis" hidden></section>
+<section id="sifat" hidden><div class="card head"><h2>Shifatul Huruf</h2><p>Sifat yang melekat pada huruf</p></div><div class="tabs" id="stabs"></div><div id="sisi"></div><button id="sasli">Baca halaman asli bab ini</button></section>
 <section id="makhraj" hidden><div class="card head"><h2>Makharijul Huruf</h2><p>Tempat keluarnya huruf</p></div><div class="tabs" id="tabs"></div><div id="isi"></div><button id="asli">Baca halaman asli bab ini</button></section>
 </main>
 <nav><button data-v="home">Beranda</button><button data-v="baca">Baca</button><button data-v="kuis">Kuis</button></nav>
@@ -54,7 +55,7 @@ const Q=[
 const B=[['Pengantar',1],['Itmamul harakat',9],['Makharijul huruf',18],['Shifatul huruf',42],['Tadrib: Al-Jauf',65],['Tadrib: Al-Halq',70],['Tadrib: Al-Lisan',94],['Tadrib: Asy-Syafatain',177],['Tadrib: Al-Khaisyum',193],['Catatan penutup',201]];
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x||'';if(c)e.className=c;return e};
 let h=1;try{h=+localStorage.getItem('hal')||1}catch(e){}
-function show(v){['home','baca','kuis','makhraj'].forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='baca')go(h);if(v==='kuis'){n=s=0;quiz()}if(v==='home'){$('h').textContent=h;$('bar').value=h}scrollTo(0,0)}
+function show(v){['home','baca','kuis','makhraj','sifat'].forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='baca')go(h);if(v==='kuis'){n=s=0;quiz()}if(v==='home'){$('h').textContent=h;$('bar').value=h}scrollTo(0,0)}
 function go(k){h=Math.min(P.length,Math.max(1,k));$('img').src='data:image/webp;base64,'+P[h-1];$('img').alt='Halaman '+h+' modul';$('no').textContent=h+' / '+P.length;$('prev').disabled=h===1;$('next').disabled=h===P.length;try{localStorage.setItem('hal',h)}catch(e){}}
 let n=0,s=0;
 function quiz(){const v=$('kuis');v.replaceChildren();
@@ -62,7 +63,7 @@ if(n===Q.length){const b=el('button','Ulangi kuis','pri');b.onclick=()=>{n=s=0;q
 const [q,o,why]=Q[n],info=el('p'),nx=el('button','Lanjut','pri');nx.hidden=true;nx.onclick=()=>{n++;quiz()};
 const bs=o.map((t,i)=>({t,r:!i,k:Math.random()})).sort((a,b)=>a.k-b.k).map(a=>{const b=el('button',a.t,'opt');b.dataset.r=a.r?1:'';b.onclick=()=>{if(!nx.hidden)return;if(a.r)s++;else b.classList.add('no');bs.forEach(x=>x.dataset.r&&x.classList.add('ok'));info.textContent=(a.r?'Benar. ':'Belum tepat. ')+why;nx.hidden=false};return b});
 v.append(el('p','Soal '+(n+1)+' dari '+Q.length,'mute'),el('h2',q),...bs,info,nx)}
-B.forEach(([t,p],i)=>{const b=el('button','','item');b.append(el('span',i+1,'badge'),el('span',t),el('span','hal. '+p,'mute'));b.onclick=()=>{if(p===18)return show('makhraj');h=p;show('baca')};$('list').append(b)});
+B.forEach(([t,p],i)=>{const b=el('button','','item');b.append(el('span',i+1,'badge'),el('span',t),el('span','hal. '+p,'mute'));b.onclick=()=>{if(p===18)return show('makhraj');if(p===42)return show('sifat');h=p;show('baca')};$('list').append(b)});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $('lanjut').onclick=()=>show('baca');$('kekuis').onclick=()=>show('kuis');$('prev').onclick=()=>{go(h-1);scrollTo(0,0)};$('next').onclick=()=>{go(h+1);scrollTo(0,0)};
 $('tot').textContent=$('bar').max=P.length;$('tgl').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -80,5 +81,21 @@ huruf.split(',').forEach(x=>{const i=x.indexOf(' '),t=el('div','','tile'),a=el('
 im.hidden=true;im.alt='Halaman '+p+': '+nama;btn.onclick=()=>{if(!im.src)im.src='data:image/webp;base64,'+P[p-1];im.hidden=!im.hidden;btn.textContent=im.hidden?'Lihat gambar dan dalil':'Tutup gambar'};
 c.append(el('b',nama),el('p',julukan?'Julukan: '+julukan:'','mute'),g,btn,im);return c}))}
 makhraj('Al-Jauf');$('asli').onclick=()=>{h=18;show('baca')};
+// [sifat, arti, huruf, halaman]
+const S={'Punya lawan':[
+['Jahr','Tertahannya napas (kuat)','Selain huruf Hams',45],['Hams','Mengalirnya napas (lemah)','فَحَثَّهُ شَخْصٌ سَكَتْ',45],
+['Syiddah','Tertahannya suara (kuat)','أَجِدْ قَطٍ بَكَتْ',46],['Bayniyyah','Pertengahan antara kuat dan lemah','لِنْ عُمَرْ',46],['Rakhawah','Suara tidak tertahan (lemah)','Selain huruf Syiddah dan Bayniyyah',46],
+['Isti’la','Pangkal lidah terangkat ke langit-langit (kuat)','خُصَّ ضَغْطٍ قِظْ',47],['Istifal','Pangkal lidah tidak naik (lemah)','Selain huruf Isti’la',47],
+['Ithbaq','Suara terbatas di antara lidah dan langit-langit (kuat)','ص ض ط ظ',48],['Infitah','Suara tidak terbatas, terbuka (lemah)','Selain huruf Ithbaq',48],
+['Idzlaq','Mudah atau ringan diucapkan','فَرَّ مِنْ لُبٍّ',49],['Ishmat','Sulit diucapkan','Selain huruf Idzlaq',49]],
+'Tanpa lawan':[
+['Shafir','Suara tambahan seperti desis','ص ز س',55],['Qalqalah','Suara memantul','قُطْبُ جَدٍ',56],['Inhiraf','Suara atau makhraj bergeser','ل ر',57],['Takrir','Bergetarnya ujung lidah; disembunyikan, terutama saat bertasydid','ر',58],['Istithalah','Suara memanjang','ض',59],['Tafasysyi','Angin menyebar di dalam mulut','ش',60],['Ghunnah','Suara dengung dari rongga hidung','ن م',61],['Ta’affuf','Suara khas saat mengucapkan fa','ف',62],['Liin','Diucapkan lembut: wawu dan ya sukun setelah fathah','و ي',63],['Khafa’','Suara huruf tersembunyi','ه ا و ي',64]]};
+function sifat(k){
+$('stabs').replaceChildren(...Object.keys(S).map(t=>{const b=el('button',t);b.setAttribute('aria-pressed',t===k);b.onclick=()=>sifat(t);return b}));
+$('sisi').replaceChildren(...S[k].map(([nama,arti,huruf,p])=>{const c=el('div','','card'),ar=/[\u0600-\u06FF]/.test(huruf),h=el('div','','tile'),a=el(ar?'b':'span',huruf),btn=el('button','Lihat halaman modul','pri'),im=el('img');
+if(ar)a.lang=a.dir='ar';a.dir=ar?'rtl':'ltr';h.style.margin='.6rem 0';h.append(a);im.hidden=true;im.alt='Halaman '+p+': '+nama;
+btn.onclick=()=>{if(!im.src)im.src='data:image/webp;base64,'+P[p-1];im.hidden=!im.hidden;btn.textContent=im.hidden?'Lihat halaman modul':'Tutup halaman'};
+c.append(el('h2',nama),el('p',arti,'mute'),h,btn,im);return c}))}
+sifat('Punya lawan');$('sasli').onclick=()=>{h=42;show('baca')};
 show('home');
 </script></body></html>
