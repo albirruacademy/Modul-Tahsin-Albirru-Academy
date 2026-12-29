@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Belajar Tahsin Qur’an</title>
+<meta name="claude:search" content="Aplikasi materi tahsin Al-Qur’an berbahasa Indonesia. Berisi ringkasan makhraj dan hukum tajwid dengan contoh bacaan, penanda materi yang sudah dipelajari, dan kuis singkat.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f8f6;--card:#fff;--ink:#12343b;--mute:#4f6b6f;--line:#cfe0db;--main:#0f6b5c;--on:#fff;--mark:#b3263e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1f22;--card:#142c30;--ink:#e6f2ee;--mute:#9dbab6;--line:#28474a;--main:#6fd0ba;--on:#08231e;--mark:#ff8a9c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1f22;--card:#142c30;--ink:#e6f2ee;--mute:#9dbab6;--line:#28474a;--main:#6fd0ba;--on:#08231e;--mark:#ff8a9c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1.25rem 1rem 3rem}
+h1{margin:0;font-size:1.7rem;line-height:1.2}
+p{margin:.3rem 0}.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .8rem;cursor:pointer;text-align:left}
+nav button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+progress{width:100%;accent-color:var(--main)}
+details{background:var(--card);border:1px solid var(--line);border-radius:.6rem;margin:.5rem 0;padding:.7rem .9rem}
+summary{cursor:pointer;font-weight:700}
+.ar{font-family:Amiri,serif;font-size:2rem;line-height:2;direction:rtl;text-align:right;color:var(--mark)}
+label{display:flex;gap:.5rem;align-items:center;margin-top:.5rem}
+.opt{display:block;width:100%;margin:.4rem 0}
+.ok{border:2px solid var(--main);font-weight:700}.no{border:2px solid var(--mark)}
+</style>
+</head>
+<body>
+<main>
+<h1>Belajar Tahsin Qur’an</h1>
+<p class="mute">Baca materinya, lafalkan contohnya, lalu setorkan bacaanmu kepada guru.</p>
+<p id="count"></p><progress id="bar" value="0" aria-label="Kemajuan belajar"></progress>
+<nav id="nav"></nav>
+<div id="view"></div>
+</main>
+<script>
+// [judul, penjelasan, contoh]
+const D={
+'Makhraj':[
+['Al-Jauf (rongga mulut)','Tempat keluar huruf mad: alif, wawu mad, dan ya mad.','قَالَ · يَقُولُ · قِيلَ'],
+['Al-Halq (tenggorokan)','Pangkal: ء ه. Tengah: ع ح. Ujung: غ خ.','ء ه ع ح غ خ'],
+['Al-Lisan (lidah)','Tempat keluar 18 huruf, dari pangkal sampai ujung lidah.','ق ك ج ش ي ض ل ن ر ط د ت ص ز س ظ ذ ث'],
+['Asy-Syafatain (dua bibir)','Fa dari bibir bawah dan ujung gigi atas. Ba, mim, dan wawu dari kedua bibir.','ف ب م و'],
+['Al-Khaisyum (rongga hidung)','Tempat keluar ghunnah (dengung).','إِنَّ · ثُمَّ']],
+'Nun & tanwin':[
+['Izhar halqi','Dibaca jelas saat bertemu ء ه ع ح غ خ.','مِنْ هَادٍ'],
+['Idgham bighunnah','Dilebur dengan dengung saat bertemu ي ن م و di lain kata.','مَنْ يَقُولُ'],
+['Idgham bilaghunnah','Dilebur tanpa dengung saat bertemu ل ر.','مِنْ رَبِّهِمْ'],
+['Iqlab','Bunyi nun berubah menjadi mim disertai dengung saat bertemu ب.','مِنْ بَعْدِ'],
+['Ikhfa haqiqi','Disamarkan dengan dengung saat bertemu 15 huruf: ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك.','مِنْ قَبْلُ']],
+'Mim sukun':[
+['Ikhfa syafawi','Mim sukun bertemu ب, disamarkan dengan dengung.','تَرْمِيهِمْ بِحِجَارَةٍ'],
+['Idgham mimi','Mim sukun bertemu م, dilebur dengan dengung.','لَهُمْ مَا'],
+['Izhar syafawi','Mim sukun bertemu selain ب dan م, dibaca jelas.','أَلَمْ تَرَ']],
+'Mad':[
+['Mad thabi’i','Mad asli, panjang 2 harakat.','قَالَ'],
+['Mad wajib muttasil','Mad bertemu hamzah dalam satu kata, 4–5 harakat.','جَاءَ'],
+['Mad jaiz munfasil','Mad bertemu hamzah di lain kata, 4–5 harakat (riwayat Hafs jalur Syathibiyyah).','إِنَّا أَعْطَيْنَاكَ'],
+['Mad ‘aridh lissukun','Mad sebelum huruf yang disukun karena waqaf: 2, 4, atau 6 harakat.','الْعَالَمِينَ'],
+['Mad lazim','Mad bertemu sukun asli atau tasydid, 6 harakat.','الضَّالِّينَ']],
+'Lainnya':[
+['Qalqalah','Pantulan pada ق ط ب ج د yang sukun. Lebih kuat saat waqaf (kubra).','يَقْطَعُونَ · الْفَلَقِ'],
+['Ghunnah musyaddadah','Nun atau mim bertasydid didengungkan sekitar 2 harakat.','إِنَّ · ثُمَّ'],
+['Lam ta’rif','Qamariyah: lam dibaca jelas. Syamsiyah: lam dilebur.','الْقَمَرُ · الشَّمْسُ'],
+['Tebal dan tipis ra','Ra berfathah atau dhammah dibaca tebal. Ra berkasrah dibaca tipis.','رَبَّنَا · رِزْقًا']]};
+const Q=[
+['مِنْ بَعْدِ dibaca dengan hukum…',['Iqlab','Ikhfa','Izhar'],'Nun sukun bertemu ba.'],
+['مِنْ رَبِّهِمْ termasuk…',['Idgham bilaghunnah','Idgham bighunnah','Iqlab'],'Nun sukun bertemu ra.'],
+['Berapa panjang mad thabi’i?',['2 harakat','4 harakat','6 harakat'],'Mad asli dibaca 2 harakat.'],
+['Manakah huruf qalqalah?',['ق','س','م'],'Huruf qalqalah: ق ط ب ج د.'],
+['Mim sukun bertemu ba disebut…',['Ikhfa syafawi','Izhar syafawi','Idgham mimi'],'Dibaca samar dengan dengung.']];
+let done={};try{done=JSON.parse(localStorage.getItem('tahsin'))||{}}catch(e){}
+const $=id=>document.getElementById(id),total=Object.values(D).flat().length;
+let tab='Makhraj',n=0,score=0;
+function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function progress(){const c=Object.values(D).flat().filter(m=>done[m[0]]).length;$('count').textContent=c+' dari '+total+' materi sudah dipelajari';$('bar').max=total;$('bar').value=c}
+function render(){
+$('nav').replaceChildren(...[...Object.keys(D),'Kuis'].map(k=>{const b=el('button',k);b.setAttribute('aria-pressed',k===tab);b.onclick=()=>{tab=k;n=score=0;render()};return b}));
+const v=$('view');v.replaceChildren();
+if(tab==='Kuis')return quiz(v);
+D[tab].forEach(([t,x,a])=>{const d=el('details'),ar=el('div',a,'ar'),l=el('label'),c=el('input');ar.lang='ar';c.type='checkbox';c.checked=!!done[t];
+c.onchange=()=>{done[t]=c.checked;try{localStorage.setItem('tahsin',JSON.stringify(done))}catch(e){}progress()};
+l.append(c,'Sudah saya pelajari');d.append(el('summary',t),el('p',x),ar,l);v.append(d)})}
+function quiz(v){
+if(n===Q.length){const b=el('button','Ulangi kuis');b.onclick=()=>{n=score=0;render()};v.append(el('h2','Skor kamu: '+score+' dari '+Q.length),b);return}
+const [q,o,why]=Q[n],info=el('p'),next=el('button','Lanjut');next.hidden=true;next.onclick=()=>{n++;render()};
+v.append(el('p','Soal '+(n+1)+' dari '+Q.length,'mute'),el('h2',q));
+const btns=o.map((s,i)=>({s,right:i===0,key:Math.random()})).sort((a,b)=>a.key-b.key).map(a=>{const b=el('button',a.s,'opt');b.dataset.r=a.right?1:'';
+b.onclick=()=>{if(!next.hidden)return;if(a.right)score++;else b.classList.add('no');btns.forEach(x=>{if(x.dataset.r)x.classList.add('ok')});info.textContent=(a.right?'Benar. ':'Belum tepat. ')+why;next.hidden=false};return b});
+v.append(...btns,info,next)}
+progress();render();
+</script>
+</body>
+</html>
